@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>家长沟通记录 · 杨利楷</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<style>
+  /* 反馈页独有的补充样式（不污染主页） */
+  .fb-hero {
+    padding: 96px 0 48px;
+  }
+  .fb-hero h1 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(36px, 5.4vw, 58px);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+  .fb-hero h1 em {
+    color: var(--accent);
+    font-style: italic;
+  }
+  .fb-hero p.lead {
+    font-size: 18px;
+    color: var(--ink-2);
+    max-width: 56ch;
+    line-height: 1.7;
+  }
+
+  /* 单条反馈卡片 */
+  .fb-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: 24px;
+  }
+
+  .fb-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 36px 40px;
+    box-shadow: var(--shadow);
+    transition: transform 0.3s, border-color 0.3s;
+    position: relative;
+  }
+  .fb-card:hover {
+    border-color: var(--line-2);
+  }
+
+  .fb-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .fb-parent {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .fb-period {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+
+  .fb-quote {
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--ink-2);
+    letter-spacing: -0.005em;
+    margin-bottom: 20px;
+  }
+  .fb-quote::before {
+    content: "「";
+    color: var(--accent);
+    font-weight: 500;
+    margin-right: 2px;
+  }
+  .fb-quote::after {
+    content: "」";
+    color: var(--accent);
+    font-weight: 500;
+    margin-left: 2px;
+  }
+
+  .fb-highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .fb-highlights span {
+    font-size: 13px;
+    padding: 5px 12px;
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-2);
+  }
+
+  /* 占位提示卡 */
+  .fb-empty {
+    background: var(--bg-alt);
+    border: 1px dashed var(--line-2);
+    border-radius: 6px;
+    padding: 48px 40px;
+    text-align: center;
+    color: var(--ink-3);
+  }
+  .fb-empty h3 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 22px;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .fb-empty p { font-size: 15px; line-height: 1.7; max-width: 48ch; margin: 0 auto; }
+
+  /* 总结 stats */
+  .fb-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin: 48px 0 0;
+  }
+  .fb-sum-cell {
+    background: var(--surface);
+    padding: 28px 20px;
+  }
+  .fb-sum-key {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 10px;
+  }
+  .fb-sum-val {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  /* 留言类型切换（暂时静态，未来如果要做聊天截图模块可扩展） */
+  .fb-tabs {
+    display: inline-flex;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    margin-bottom: 32px;
+  }
+  .fb-tab {
+    padding: 8px 18px;
+    font-size: 14px;
+    color: var(--ink-3);
+    border-radius: 999px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .fb-tab.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  /* 回到主页按钮 */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--ink-2);
+    margin-bottom: 48px;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--accent); }
+
+  @media (max-width: 720px) {
+    .fb-summary { grid-template-columns: repeat(2, 1fr); }
+    .fb-card { padding: 24px 20px; }
+    .fb-hero { padding: 64px 0 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<nav class="top-nav" aria-label="顶部导航">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-dot"></span>
+      <span class="brand-name">杨利楷</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">← 回到简历</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <section class="fb-hero">
+    <div class="container">
+      <p class="eyebrow">家长沟通 · 教学反馈</p>
+      <h1>
+        来自家长的<br />
+        <em>真实反馈</em>。
+      </h1>
+      <p class="lead">
+        摘录自辅导过程中与家长的微信沟通、阶段反馈，以及结课时的评价。
+        摘录时已取得家长同意并隐去敏感信息。
+      </p>
+    </div>
+  </section>
+
+  <!-- 总览 -->
+  <section style="padding: 0 0 64px;">
+    <div class="container">
+      <div class="fb-summary">
+        <div class="fb-sum-cell">
+          <div class="fb-sum-key">辅导学生</div>
+          <div class="fb-sum-val">3 名</div>
+        </div>
+        <div class="fb-sum-cell">
+          <div class="fb-sum-key">累计时长</div>
+          <div class="fb-sum-val">14+ 月</div>
+        </div>
+        <div class="fb-sum-cell">
+          <div class="fb-sum-key">平均提分</div>
+          <div class="fb-sum-val">15+ 分</div>
+        </div>
+        <div class="fb-sum-cell">
+          <div class="fb-sum-key">家长反馈</div>
+          <div class="fb-sum-val">持续好评</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 反馈列表 -->
+  <section style="padding: 32px 0 96px;">
+    <div class="container">
+      <a class="back-link" href="index.html">← 回到个人简历</a>
+
+      <div style="display: flex; justify-content: space-between; align-items: end; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <span class="num" style="font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.18em; display: block; margin-bottom: 8px;">FEEDBACK</span>
+          <h2 style="font-family: var(--serif); font-weight: 500; font-size: 32px; letter-spacing: -0.015em;">家长的反馈</h2>
+        </div>
+        <div class="fb-tabs" role="tablist">
+          <span class="fb-tab active">文字评价</span>
+          <span class="fb-tab">聊天截图（待添加）</span>
+        </div>
+      </div>
+
+      <div class="fb-list">
+
+        <!-- 第 1 条 - 占位 -->
+        <article class="fb-card">
+          <div class="fb-head">
+            <span class="fb-parent">六年级学生家长（2024.06 — 2025.03）</span>
+            <span class="fb-period">9 个月长期辅导</span>
+          </div>
+          <p class="fb-quote">
+            （这里放家长原文。摘录自与家长的微信对话；重点可以是：孩子成绩变化、上课态度、对学习方法的反馈、是否愿意继续推荐等）
+          </p>
+          <div class="fb-highlights">
+            <span>数学 65+ → 85+</span>
+            <span>英语 80+ → 90+</span>
+            <span>备战分班考</span>
+          </div>
+        </article>
+
+        <!-- 第 2 条 - 占位 -->
+        <article class="fb-card">
+          <div class="fb-head">
+            <span class="fb-parent">初一学生家长（2025.06 — 2025.09）</span>
+            <span class="fb-period">暑期高强度班</span>
+          </div>
+          <p class="fb-quote">
+            （这里放家长原文。重点可以是：高频上课期间家长对孩子的学习状态、习惯养成、是否主动消化错题等方面的反馈。）
+          </p>
+          <div class="fb-highlights">
+            <span>每周 4 次</span>
+            <span>中考词汇过完一轮</span>
+            <span>阅读理解专项强化</span>
+          </div>
+        </article>
+
+        <!-- 第 3 条 - 占位 -->
+        <article class="fb-card">
+          <div class="fb-head">
+            <span class="fb-parent">四年级学生家长（2026.06 — 2026.08）</span>
+            <span class="fb-period">暑期预习</span>
+          </div>
+          <p class="fb-quote">
+            （这里放家长原文。重点可以是：低年级家长对孩子学习兴趣、习惯养成的关注，以及对升年级衔接的反馈。）
+          </p>
+          <div class="fb-highlights">
+            <span>五年级数学衔接</span>
+            <span>古诗学习</span>
+            <span>学习节奏培养</span>
+          </div>
+        </article>
+
+        <!-- 占位说明 -->
+        <article class="fb-empty">
+          <h3>📬 想看到更多家长的反馈？</h3>
+          <p>
+            本页内容正在补充中。<br />
+            家长原文截图、对孩子的具体评价、阶段性总结等，
+            都会陆续整理到这里。
+          </p>
+        </article>
+
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© 2026 杨利楷</span>
+      <span><a href="index.html">← 回到简历主页</a></span>
+    </div>
+  </footer>
+
+</main>
+
+</body>
+</html>
